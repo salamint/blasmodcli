@@ -3,7 +3,7 @@ from abc import ABCMeta
 from argparse import Namespace
 from typing import Any, Self
 
-from blasmodcli.exceptions import CommandInMultipleGroupsError
+from blasmodcli.exceptions.backend import CommandInMultipleGroupsError
 from blasmodcli.model import Game
 from blasmodcli.utils.message import logger
 from blasmodcli.utils.cli.argument import Argument

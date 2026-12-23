@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from argparse import Namespace
 
-from blasmodcli.exceptions import NothingToDoException, UserCancelException
+from blasmodcli.exceptions.controller import NothingToDoException, UserCancelException
 from blasmodcli.model import Game
 from blasmodcli.utils.cli.context import CommandContext
 from blasmodcli.utils.cli.meta_handler import MetaCommandHandler

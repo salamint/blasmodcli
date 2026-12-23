@@ -3,7 +3,7 @@ from os import environ
 from subprocess import run, list2cmdline
 
 from blasmodcli.controller.game.group import GameCommandGroup
-from blasmodcli.exceptions import UserCancelException
+from blasmodcli.exceptions.controller import UserCancelException
 from blasmodcli.utils import Directories, logger
 from blasmodcli.utils.cli import Argument
 from blasmodcli.view import ChoiceGUI

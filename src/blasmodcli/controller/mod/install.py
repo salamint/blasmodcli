@@ -2,7 +2,7 @@ from zipfile import ZipFile, BadZipFile
 
 from blasmodcli.controller.mod.download import Download
 from blasmodcli.controller.mod.group import ModCommandGroup
-from blasmodcli.exceptions import NothingToDoException
+from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.model import File, Installation, ModVersion
 from blasmodcli.utils import Message, logger
 from blasmodcli.utils.cli import Argument

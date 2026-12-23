@@ -1,5 +1,5 @@
 from blasmodcli.controller.mod.group import ModCommandGroup
-from blasmodcli.exceptions import NothingToDoException
+from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.model import ModVersion
 from blasmodcli.utils import Message
 from blasmodcli.utils.cli import Argument

@@ -6,7 +6,7 @@ from zipfile import ZipFile
 from aiohttp import ClientSession
 
 from blasmodcli.controller.game.group import GameCommandGroup
-from blasmodcli.exceptions import NothingToDoException
+from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.utils import Message, logger
 from blasmodcli.utils.cli import Argument
 from blasmodcli.utils.jobs import download

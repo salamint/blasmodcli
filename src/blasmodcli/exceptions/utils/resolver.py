@@ -1,4 +1,4 @@
-from blasmodcli.exceptions import ApplicationException
+from blasmodcli.exceptions.base import ApplicationException
 from blasmodcli.model import Mod, Version
 
 
