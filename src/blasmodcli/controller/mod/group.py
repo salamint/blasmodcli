@@ -5,11 +5,10 @@ from sqlalchemy.exc import NoResultFound
 
 from blasmodcli.exceptions.argument import UnknownModError, MultipleModsError
 from blasmodcli.exceptions.utils import UnresolvableDependency
-from blasmodcli.model import Version
 from blasmodcli.model.mod import Mod
 from blasmodcli.utils import Message, logger
 from blasmodcli.utils.cli import CommandHandler, Argument
-from blasmodcli.utils.resolver import DependencyResolver, ModVersion
+from blasmodcli.utils.resolver import DependencyResolver, ModTag
 from blasmodcli.view import step, ModList
 
 MOD_FULL_NAME_REGEX = re.compile(
@@ -24,7 +23,7 @@ class ModCommandGroup(CommandHandler, ABC):
     __group__ = "mod"
 
     mod_names: list[str] = Argument(nargs="*", help="The name(s) of the mod(s) on which to operate.")
-    mod_versions: list[ModVersion]
+    mod_tags: list[ModTag]
 
     def get_mod_from_full_name(self, source_name: str, mod_name: str) -> Mod | None:
         source = self.tables.sources.get_by_name(self.game, source_name)
@@ -48,7 +47,7 @@ class ModCommandGroup(CommandHandler, ABC):
             raise MultipleModsError(self.game, mod_name, sources)
 
     def post_init(self) -> int:
-        self.mod_versions = []
+        self.mod_tags = []
         for mod_name in self.mod_names:
             match = MOD_FULL_NAME_REGEX.match(mod_name)
             if match is None:
@@ -63,26 +62,26 @@ class ModCommandGroup(CommandHandler, ABC):
                 mod = self.get_mod_from_full_name(source_name, mod_name)
             else:
                 mod = self.get_mod_from_name_only(mod_name)
-            version = Version.from_tag(tag) if tag is not None else mod.latest_version
+            tag = tag if tag is not None else mod.latest_tag
 
             if mod is None:
                 return 1
-            self.mod_versions.append(ModVersion(mod, version))
+            self.mod_tags.append(ModTag(mod, tag))
         return 0
 
     @step("Resolving dependencies...")
     def resolve_dependencies(self):
-        resolver = DependencyResolver([mv.mod for mv in self.mod_versions])
+        resolver = DependencyResolver([mv.mod for mv in self.mod_tags])
         try:
             resolver.resolve()
         except UnresolvableDependency as e:
             logger.error(str(e))
             return 1
-        self.mod_versions.extend(resolver.get_latest_versions())
+        self.mod_tags.extend(resolver.get_latest_tags())
         return 0
 
     def print_mod_list(self, action: str):
-        number_of_mods = len(self.mod_versions)
+        number_of_mods = len(self.mod_tags)
         mod_list = ModList(f"{number_of_mods} mods to {action}:")
-        mod_list.add_mods(self.mod_versions)
+        mod_list.add_mods(self.mod_tags)
         mod_list.display()

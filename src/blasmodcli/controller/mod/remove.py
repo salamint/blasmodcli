@@ -13,18 +13,18 @@ class Remove(ModCommandGroup):
 
     def filter_uncached(self):
         filtered = []
-        for mod, version in self.mod_versions:
-            if self.fs.cache.has(mod, version):
-                filtered.append((mod, version))
-        self.mod_versions = filtered
+        for mod, tag in self.mod_tags:
+            if self.fs.cache.has(mod, tag):
+                filtered.append((mod, tag))
+        self.mod_tags = filtered
 
     @step("Removing mods...")
     def remove_mods(self):
-        numbered_list = NumberedList(len(self.mod_versions))
+        numbered_list = NumberedList(len(self.mod_tags))
         mods_deleted = 0
-        for mod, version in self.mod_versions:
-            p = numbered_list.add_progress(f"Removing version {version} of {mod.display_name} from the cache...")
-            self.fs.cache.remove_version(mod, version)
+        for mod, tag in self.mod_tags:
+            p = numbered_list.add_progress(f"Removing version {tag} of {mod.display_name} from the cache...")
+            self.fs.cache.remove_tag(mod, tag)
             p.success()
             mods_deleted += 1
 
@@ -37,7 +37,7 @@ class Remove(ModCommandGroup):
 
         self.filter_uncached()
 
-        number_of_mods = len(self.mod_versions)
+        number_of_mods = len(self.mod_tags)
         if number_of_mods == 0:
             raise NothingToDoException("All the specified mods and dependencies are not present in the cache.")
 

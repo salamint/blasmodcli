@@ -1,4 +1,3 @@
-from blasmodcli.model import Version
 from blasmodcli.utils import Color
 
 
@@ -25,8 +24,8 @@ class Progress:
     def success(self, message: str | None = None):
         self.status("SUCCESS" if message is None else message, Color.GREEN)
 
-    def version(self, version: 'Version'):
-        self.status(str(version), Color.YELLOW)
+    def tag(self, tag: str):
+        self.status(tag, Color.YELLOW)
 
     def has_succeeded(self) -> bool:
         return self.__status is not None and self.__status

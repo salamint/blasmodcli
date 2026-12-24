@@ -5,7 +5,7 @@ from aiohttp import ClientSession
 from typing import Generator
 
 from blasmodcli.exceptions.utils import NameConversionError
-from blasmodcli.model import Authorship, Mod, Source, Version
+from blasmodcli.model import Authorship, Mod, Source
 from blasmodcli.utils import logger
 from blasmodcli.utils.parsing.parser import ModListParser, Object
 from blasmodcli.view import DateFormat
@@ -13,14 +13,14 @@ from blasmodcli.view import DateFormat
 AUTHORS_SEPARATOR = " && "
 
 
-async def fetch_latest_version(session: ClientSession, repository: str) -> Version:
+async def fetch_latest_tag(session: ClientSession, repository: str) -> str | None:
     url = f"{repository}/releases/latest"
     logger.debug(f"Fetching mod URL {url}...")
     async with session.get(url) as response:
         response.raise_for_status()
-        version_string = response.url.parts[-1]
+        tag = response.url.parts[-1]
         logger.debug(f"Mod URL {url} returned {response.url}")
-        return Version.from_tag(version_string)
+        return tag
 
 
 def parse_authors(string: str) -> 'Generator[str, None, None]':
@@ -72,7 +72,7 @@ class OfficialModListParser(ModListParser):
     async def parse_internal(self, data: Object) -> Mod:
         repository = f"https://github.com/{data['GithubAuthor']}/{data['GithubRepo']}"
         async with ClientSession() as session:
-            latest_version = await fetch_latest_version(session, repository)
+            latest_tag = await fetch_latest_tag(session, repository)
         display_name = data["Name"]
         name = convert_to_name(display_name)
         plugin_file_name = data["PluginFile"]
@@ -87,7 +87,7 @@ class OfficialModListParser(ModListParser):
             repository=repository,
             artifact_name=plugin_file_name.replace(".dll", ".zip"),
             plugin_file_name=plugin_file_name,
-            latest_version=latest_version
+            latest_tag=latest_tag
         )
         for author in parse_authors(data["Author"]):
             mod.authors.append(Authorship(name=author))

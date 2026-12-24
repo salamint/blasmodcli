@@ -10,7 +10,7 @@ from blasmodcli.view import format_mod_name, Counter, step, NumberedList
 
 # TODO: show upgrades available
 class Update(GameCommandGroup):
-    """ Updates the mod database and fetches the latest mod version, allowing to detect upgradable mods. """
+    """ Updates the mod database and fetches the latest tag, allowing to detect upgradable mods. """
 
     parsers: list[ModListParser]
     mods: list[Mod]
@@ -72,11 +72,11 @@ class Update(GameCommandGroup):
         number_of_upgrades = len(upgrades)
         if number_of_upgrades > 0:
             Message.info(f"{number_of_upgrades} new upgrades are available:")
-            for mod, version in upgrades:
+            for mod, tag in upgrades:
                 prefix = f"  {Color.GREEN.fmt("-")}"
-                current_version = Color.YELLOW.fmt(version)
-                newest_version = Color.YELLOW.fmt(mod.latest_version)
-                print(f"{prefix} {format_mod_name(mod)} {current_version} -> {newest_version}")
+                current_tag = Color.YELLOW.fmt(tag)
+                newest_tag = Color.YELLOW.fmt(mod.latest_tag)
+                print(f"{prefix} {format_mod_name(mod)} {current_tag} -> {newest_tag}")
         else:
             Message.info("Nothing to show.")
 

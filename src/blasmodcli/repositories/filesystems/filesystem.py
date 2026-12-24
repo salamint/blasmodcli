@@ -2,7 +2,7 @@ from collections.abc import Sequence, Generator
 from pathlib import Path
 from re import Match
 
-from blasmodcli.model import Game, Mod, ModVersion, Version
+from blasmodcli.model import Game, Mod, ModTag
 from blasmodcli.repositories.filesystems.entry import Entry, FILENAME_PATTERN
 from blasmodcli.repositories.repository import IRepository
 from blasmodcli.utils import Directories
@@ -34,57 +34,57 @@ class FileSystemRepository(IRepository[Path]):
             if entry is not None:
                 yield entry
 
-    def get_all_versions(self, game: Game) -> list[ModVersion]:
-        mod_versions = []
+    def get_all_tags(self, game: Game) -> list[ModTag]:
+        mod_tags = []
         for mod in game.mods:
-            versions = self.get_all_versions_of(mod)
-            for version in versions:
-                mod_versions.append(ModVersion(mod, version))
-        return mod_versions
+            tags = self.get_all_tags_of(mod)
+            for tag in tags:
+                mod_tags.append(ModTag(mod, tag))
+        return mod_tags
 
-    def get_all_latest_versions(self, game: Game) -> list[ModVersion]:
-        mod_versions = []
+    def get_all_latest_tags(self, game: Game) -> list[ModTag]:
+        mod_tags = []
         for mod in game.mods:
-            version = self.get_latest_version(mod)
-            if version is None:
+            tag = self.get_latest_tag(mod)
+            if tag is None:
                 continue
-            mod_versions.append(ModVersion(mod, version))
-        return mod_versions
+            mod_tags.append(ModTag(mod, tag))
+        return mod_tags
 
-    def get_all_versions_of(self, mod: Mod) -> list[Version]:
-        versions: list[Version] = []
+    def get_all_tags_of(self, mod: Mod) -> list[str]:
+        tags: list[str] = []
         for entry in self.get_entries_for(mod):
-            versions.append(entry.version)
-        return versions
+            tags.append(entry.tag)
+        return tags
 
-    def get_entries_for(self, mod: Mod, version: Version | None = None) -> 'Generator[Entry, None, None]':
-        for file in self.get_files_for(mod, version):
+    def get_entries_for(self, mod: Mod, tag: str | None = None) -> 'Generator[Entry, None, None]':
+        for file in self.get_files_for(mod, tag):
             entry = self.entry(file)
             if entry is not None:
                 yield entry
 
-    def get_entry_for(self, mod_version: ModVersion) -> Entry | None:
-        file = self.get_file_for(mod_version)
+    def get_entry_for(self, mod_tag: ModTag) -> Entry | None:
+        file = self.get_file_for(mod_tag)
         if file is None:
             return None
         return self.entry(file)
 
-    def get_files_for(self, mod: Mod, version: Version | None = None) -> 'Generator[Path, None, None]':
-        for file in self.directory.glob(self.filename(mod, version)):
+    def get_files_for(self, mod: Mod, tag: str | None = None) -> 'Generator[Path, None, None]':
+        for file in self.directory.glob(self.filename(mod, tag)):
             if file.is_file():
                 yield file
 
-    def get_file_for(self, mod_version: ModVersion) -> Path | None:
-        for file in self.get_files_for(mod_version.mod, mod_version.version):
+    def get_file_for(self, mod_tag: ModTag) -> Path | None:
+        for file in self.get_files_for(mod_tag.mod, mod_tag.name):
             return file
         return None
 
-    def get_latest_version(self, mod: Mod) -> Version | None:
-        versions = self.get_all_versions_of(mod)
+    def get_latest_tag(self, mod: Mod) -> str | None:
+        tags = self.get_all_tags_of(mod)
         latest = None
-        for version in versions:
-            if latest is None or version > latest:
-                latest = version
+        for tag in tags:
+            if latest is None or tag > latest:
+                latest = tag
         return latest
 
     def entry(self, file: Path) -> Entry | None:
@@ -95,26 +95,26 @@ class FileSystemRepository(IRepository[Path]):
             match.group("game_id"),
             match.group("source_name"),
             match.group("mod_name"),
-            Version.from_tag(match.group("version")),
+            match.group("version"),
             match.group("ext")
         )
 
-    def file(self, mod_version: ModVersion) -> Path:
-        return self.directory / self.filename(mod_version.mod, mod_version.version)
+    def file(self, mod_tag: ModTag) -> Path:
+        return self.directory / self.filename(mod_tag.mod, mod_tag.name)
 
-    def filename(self, mod: Mod, version: Version | None = None) -> str:
+    def filename(self, mod: Mod, tag: str | None = None) -> str:
         """
         Returns the name of the archive file for a mod.
-        If no version is specified, used a wildcard to represent archives for every version of a mod.
+        If no tag is specified, used a wildcard to represent archives for every tag of a mod.
         :param mod: The mod from which the archive name is created.
-        :param version: The version of the archive, defaults to None (*).
+        :param tag: The tag of the archive, defaults to None (*).
         :return: The name of the archive with its .zip suffix.
         """
-        v = str(version) if version is not None else "*"
-        return f"{mod.game_id}_{mod.source_name}_{mod.name}_{v}.{self.default_extension}"
+        tag = tag if tag is not None else "*"
+        return f"{mod.game_id}_{mod.source_name}_{mod.name}_{tag}.{self.default_extension}"
 
-    def has(self, mod: Mod, version: Version | None = None):
-        for _ in self.get_files_for(mod, version):
+    def has(self, mod: Mod, tag: str | None = None):
+        for _ in self.get_files_for(mod, tag):
             return True
         return False
 

@@ -19,6 +19,6 @@ class List(GameCommandGroup):
 
     async def handle(self) -> int:
         formatter = Formatter(self.fs, self.state)
-        for mod, version in self.get_mods(self.state):
-            formatter.summary(mod, version)
+        for mod, tag in self.get_mods(self.state):
+            formatter.summary(mod, tag)
         return 0

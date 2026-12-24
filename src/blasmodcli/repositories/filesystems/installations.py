@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from blasmodcli.model import Game, Installation, ModVersion
+from blasmodcli.model import Game, Installation, ModTag, Mod
 from blasmodcli.repositories.filesystems.filesystem import FileSystemRepository
 
 
@@ -9,19 +9,19 @@ class InstallationRepository(FileSystemRepository):
     def __init__(self, directory: Path):
         super().__init__(directory, "txt")
 
-    def get(self, mod_version: ModVersion) -> Installation | None:
-        entry = self.get_file_for(mod_version)
+    def get(self, mod_tag: ModTag) -> Installation | None:
+        entry = self.get_file_for(mod_tag)
         if entry is None:
             return None
-        return Installation(entry, mod_version)
+        return Installation(entry, mod_tag)
 
-    def get_upgrades(self, game: Game) -> list[ModVersion]:
+    def get_upgrades(self, game: Game) -> list[ModTag]:
         upgrades = []
-        for mod, version in self.get_all_latest_versions(game):
-            if version < mod.latest_version:
-                upgrades.append(ModVersion(mod, version))
+        for mod, tag in self.get_all_latest_tags(game):
+            if tag < mod.latest_tag: # TODO: tag
+                upgrades.append(ModTag(mod, tag))
         return upgrades
 
-    def new(self, mod_version: ModVersion) -> Installation:
-        installation = Installation(self.file(mod_version), mod_version)
+    def new(self, mod_tag: ModTag) -> Installation:
+        installation = Installation(self.file(mod_tag), mod_tag)
         return installation

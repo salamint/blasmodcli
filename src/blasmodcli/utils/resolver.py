@@ -1,44 +1,44 @@
 from blasmodcli.exceptions.utils import UnresolvableDependency
-from blasmodcli.model import Mod, ModVersion, Version, Dependency
+from blasmodcli.model import Mod, ModTag, Dependency
 
 
-class ModVersionRange:
+class ModTagRange:
 
     def __init__(self, dependency: Dependency):
         self.mod = dependency.dependency
-        self.minimum_version = dependency.minimum_version
-        self.maximum_version = dependency.maximum_version
+        self.minimum_tag = dependency.minimum_tag
+        self.maximum_tag = dependency.maximum_tag
 
     @property
-    def most_recent_version(self) -> Version:
-        return self.maximum_version if self.maximum_version is not None else self.mod.latest_version
+    def most_recent_tag(self) -> str:
+        return self.maximum_tag if self.maximum_tag is not None else self.mod.latest_tag
 
     def intersection(self, other: Dependency):
-        if self.minimum_version is None:
-            self.minimum_version = other.minimum_version
+        if self.minimum_tag is None:
+            self.minimum_tag = other.minimum_tag
         else:
-            self.minimum_version = max(self.minimum_version, other.minimum_version)
+            self.minimum_tag = self.minimum_tag if self.minimum_tag > other.minimum_tag else other.minimum_tag
 
-        if self.maximum_version is None:
-            self.maximum_version = other.maximum_version
+        if self.maximum_tag is None:
+            self.maximum_tag = other.maximum_tag
         else:
-            self.maximum_version = min(self.maximum_version, other.maximum_version)
+            self.maximum_tag = self.maximum_tag if self.maximum_tag > other.maximum_tag else other.maximum_tag
 
-        if self.minimum_version > self.maximum_version:
-            raise UnresolvableDependency(self.mod, self.minimum_version, self.maximum_version)
+        if self.minimum_tag > self.maximum_tag:
+            raise UnresolvableDependency(self.mod, self.minimum_tag, self.maximum_tag)
 
 
 class DependencyResolver:
 
     def __init__(self, mods: list[Mod]):
         self.mods = mods
-        self.ranges: dict[int, ModVersionRange] = {}
+        self.ranges: dict[int, ModTagRange] = {}
         self.path = []
 
-    def get_latest_versions(self) -> list[ModVersion]:
+    def get_latest_tags(self) -> list[ModTag]:
         return [
-            ModVersion(version_range.mod, version_range.most_recent_version)
-            for version_range in self.ranges.values()
+            ModTag(tag_range.mod, tag_range.most_recent_tag)
+            for tag_range in self.ranges.values()
         ]
 
     def resolve(self):
@@ -54,5 +54,5 @@ class DependencyResolver:
                     continue
                 queue.append(dep)
                 total += 1
-            self.ranges[dependency.dependency_id] = ModVersionRange(dependency)
+            self.ranges[dependency.dependency_id] = ModTagRange(dependency)
             index += 1

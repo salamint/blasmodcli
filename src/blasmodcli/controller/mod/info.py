@@ -7,8 +7,8 @@ class Info(ModCommandGroup):
 
     async def handle(self) -> int:
         formatter = Formatter(self.fs)
-        for i, (mod, version) in enumerate(self.mod_versions):
+        for i, (mod, tag) in enumerate(self.mod_tags):
             if i != 0:
                 print()
-            formatter.print_info(mod, version)
+            formatter.print_info(mod, tag)
         return 0

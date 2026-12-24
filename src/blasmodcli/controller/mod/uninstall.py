@@ -2,7 +2,7 @@ from blasmodcli.controller.mod.group import ModCommandGroup
 from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.utils import Message, logger
 from blasmodcli.utils.cli import Argument
-from blasmodcli.utils.resolver import ModVersion
+from blasmodcli.utils.resolver import ModTag
 from blasmodcli.view import step, NumberedList, accept_or_cancel
 
 
@@ -13,31 +13,31 @@ class Uninstall(ModCommandGroup):
     yes: bool = Argument("-y", default=False, help="Skip the confirmation messages (download AND install).")
 
     def filter_uninstalled(self):
-        filtered: list[ModVersion] = []
-        for mod, version in self.mod_versions:
+        filtered: list[ModTag] = []
+        for mod, tag in self.mod_tags:
             if mod.installation is not None:
-                filtered.append(ModVersion(mod, version))
-        self.mod_versions = filtered
+                filtered.append(ModTag(mod, tag))
+        self.mod_tags = filtered
 
     def filter_required(self):
-        filtered: list[ModVersion] = []
+        filtered: list[ModTag] = []
 
-        mods = [mod for mod, _ in self.mod_versions]
+        mods = [mod for mod, _ in self.mod_tags]
 
-        for mod, version in self.mod_versions:
+        for mod, tag in self.mod_tags:
             ignore = False
             for dep in mod.required_by:
                 if dep.mod not in mods and dep.mod.is_installed:
                     logger.debug(f"Dependency {mod.display_name} ignored because required by {dep.mod.display_name} which is installed")
                     ignore = True
             if not ignore:
-                filtered.append(ModVersion(mod, version))
-        self.mod_versions = filtered
+                filtered.append(ModTag(mod, tag))
+        self.mod_tags = filtered
 
     @step("Installing mods...")
     def uninstall_mods(self):
-        numbered_list = NumberedList(len(self.mod_versions))
-        for mod, _ in self.mod_versions:
+        numbered_list = NumberedList(len(self.mod_tags))
+        for mod, _ in self.mod_tags:
             progress = numbered_list.add_progress(f"Uninstalling {mod.display_name}...")
             mod.installation.delete()
             progress.success()
@@ -51,7 +51,7 @@ class Uninstall(ModCommandGroup):
         self.filter_uninstalled()
         self.filter_required()
 
-        number_of_mods = len(self.mod_versions)
+        number_of_mods = len(self.mod_tags)
 
         if number_of_mods == 0:
             raise NothingToDoException("The mod and its dependencies are already installed.")

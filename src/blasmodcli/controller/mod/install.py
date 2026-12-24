@@ -3,7 +3,7 @@ from zipfile import ZipFile, BadZipFile
 from blasmodcli.controller.mod.download import Download
 from blasmodcli.controller.mod.group import ModCommandGroup
 from blasmodcli.exceptions.controller import NothingToDoException
-from blasmodcli.model import File, Installation, ModVersion
+from blasmodcli.model import File, Installation, ModTag
 from blasmodcli.utils import Message, logger
 from blasmodcli.utils.cli import Argument
 from blasmodcli.view import step, NumberedList, accept_or_cancel
@@ -21,41 +21,41 @@ class Install(ModCommandGroup):
         return await self.call(Download, mod_names=self.mod_names, force=self.re_download, yes=self.yes)
 
     def filter_installed(self):
-        filtered: list[ModVersion] = []
-        for mod_version in self.mod_versions:
-            if not self.fs.installations.has(*mod_version):
-                filtered.append(mod_version)
-        self.mod_versions = filtered
+        filtered: list[ModTag] = []
+        for mod_tag in self.mod_tags:
+            if not self.fs.installations.has(*mod_tag):
+                filtered.append(mod_tag)
+        self.mod_tags = filtered
 
     @step("Installing mods...")
     def install_mods(self) -> int:
-        numbered_list = NumberedList(len(self.mod_versions))
+        numbered_list = NumberedList(len(self.mod_tags))
         failed = 0
-        for mod_version in self.mod_versions:
-            installation = self.fs.installations.get(mod_version)
+        for mod_tag in self.mod_tags:
+            installation = self.fs.installations.get(mod_tag)
             if installation is None:
-                progress = numbered_list.add_progress(f"Installing {mod_version.mod.display_name}...")
+                progress = numbered_list.add_progress(f"Installing {mod_tag.mod.display_name}...")
                 try:
-                    self.new_installation(mod_version)
+                    self.new_installation(mod_tag)
                 except BadZipFile:
-                    progress.failure(f"Bad ZIP file: {self.fs.cache.file(mod_version)}")
+                    progress.failure(f"Bad ZIP file: {self.fs.cache.file(mod_tag)}")
                     failed += 1
                 else:
                     progress.success()
             else:
-                progress = numbered_list.add_progress(f"Reinstalling {mod_version.mod.display_name}...")
+                progress = numbered_list.add_progress(f"Reinstalling {mod_tag.mod.display_name}...")
                 try:
                     self.update_existing_installation(installation)
                 except BadZipFile:
-                    progress.failure(f"Bad ZIP file: {self.fs.cache.file(mod_version)}")
+                    progress.failure(f"Bad ZIP file: {self.fs.cache.file(mod_tag)}")
                     failed += 1
                 else:
                     progress.success()
         return failed
 
-    def new_installation(self, mod_version: ModVersion):
-        installation = self.fs.installations.new(mod_version)
-        with ZipFile(self.fs.cache.file(mod_version), "r") as zipfile:
+    def new_installation(self, mod_tag: ModTag):
+        installation = self.fs.installations.new(mod_tag)
+        with ZipFile(self.fs.cache.file(mod_tag), "r") as zipfile:
             for info in zipfile.infolist():
                 zipfile.extract(info, self.game.modding_directory)
                 file = File(installation, relpath=info.filename)
@@ -65,7 +65,7 @@ class Install(ModCommandGroup):
     def update_existing_installation(self, installation: Installation):
         files = {file.relpath: file for file in installation.files}
 
-        with ZipFile(self.fs.cache.file(installation.mod_version), "r") as zipfile:
+        with ZipFile(self.fs.cache.file(installation.mod_tag), "r") as zipfile:
             for info in zipfile.infolist():
                 zipfile.extract(info, self.game.modding_directory)
                 file = files.get(info.filename)
@@ -90,7 +90,7 @@ class Install(ModCommandGroup):
         if not self.force:
             self.filter_installed()
 
-        number_of_mods = len(self.mod_versions)
+        number_of_mods = len(self.mod_tags)
         if number_of_mods == 0:
             raise NothingToDoException("The mod and its dependencies are already installed.")
 
