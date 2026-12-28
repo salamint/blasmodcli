@@ -16,20 +16,20 @@ class ModRepository(TableRepository):
         self.session.add_all(mods)
         self.session.commit()
 
-    def get_all_by_name(self, game: Game, name: str) -> list[type[Mod]]:
+    def get_all_by_name(self, game: Game, name: str) -> list[Mod]:
         return self.session.query(Mod).filter(
             Mod.game_id == game.id,
             Mod.name == name
         ).all()
 
-    def get_by_name(self, source: Source, name: str) -> type[Mod]:
+    def get_by_name(self, source: Source, name: str) -> Mod:
         return self.session.query(Mod).filter(
             Mod.game_id == source.game_id,
             Mod.source_name == source.name,
             Mod.name == name
         ).one()
 
-    def search(self, game: Game, source: Optional[str], pattern: str) -> list[type[Mod]]:
+    def search(self, game: Game, source: Optional[str], pattern: str) -> list[Mod]:
         query = self.session.query(Mod).filter(
             Mod.game_id == game.id
         ).filter(or_(
