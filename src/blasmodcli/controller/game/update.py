@@ -63,7 +63,7 @@ class Update(GameCommandGroup):
     async def load_config(self, numbered_list: NumberedList, file: Path):
         relative_name = file.relative_to(self.config.sources.directory)
         progress = numbered_list.add_progress(str(relative_name))
-        sources = self.config.sources.load_file(file)
+        sources = self.config.sources.load_file(file, self.tables.sources)
         progress.status(f"{sources} sources found", Color.YELLOW)
 
     @step("Checking for upgrades...")

@@ -3,9 +3,9 @@ from typing import List
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from blasmodcli.config.filesystem import get_steam_game_directory
 from blasmodcli.model.base import Base
 from blasmodcli.model.path import PathType
-from blasmodcli.utils import Directories
 
 
 class Game(Base):
@@ -28,7 +28,7 @@ class Game(Base):
 
     @property
     def directory(self) -> Path:
-        return Directories.get_steam_game_directory(self.title)
+        return get_steam_game_directory(self.title)
 
     @property
     def modding_directory(self) -> Path:

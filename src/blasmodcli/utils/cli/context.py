@@ -1,14 +1,12 @@
 from sqlalchemy import Engine
 
 from blasmodcli.repositories import FileSystemRepositories, TableRepositories
-from blasmodcli.utils import Directories
-from blasmodcli.utils.config import Configuration
+from blasmodcli.config import Configuration
 
 
 class CommandContext:
 
-    def __init__(self, directories: Directories, engine: Engine):
-        self.directories = directories
-        self.fs = FileSystemRepositories(self.directories)
+    def __init__(self, config: Configuration, engine: Engine):
+        self.config = config
+        self.fs = FileSystemRepositories(self.config.dirs)
         self.tables = TableRepositories(engine)
-        self.config = Configuration(self.directories.config, self.tables)

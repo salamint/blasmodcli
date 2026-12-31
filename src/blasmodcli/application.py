@@ -4,25 +4,26 @@ import sys
 
 from sqlalchemy import create_engine
 
+from blasmodcli.config import Configuration
 from blasmodcli.controller import *
 from blasmodcli.model import Base
-from blasmodcli.utils import APP_NAME, logger, Directories
+from blasmodcli.utils import logger
 from blasmodcli.utils.cli import CommandContext, CommandLineInterface
 from blasmodcli.utils.message import MessageFormatter
 
 
 class Application:
 
-    def __init__(self):
-        self.directories = Directories(APP_NAME)
+    def __init__(self, configuration: Configuration):
+        self.config = configuration
         self.init_logger()
-        self.database_file = Directories.require(self.directories.data / "database.sqlite3", parent=True)
-        self.engine = create_engine(f"sqlite:///{self.database_file.absolute()}")
-        self.context = CommandContext(self.directories, self.engine)
+        database_file = self.config.dirs.data / "database.sqlite3"
+        self.engine = create_engine(f"sqlite:///{database_file.absolute()}")
+        self.context = CommandContext(self.config, self.engine)
 
         # Initializing the database and updating the games first
         Base.metadata.create_all(self.engine)
-        self.context.config.games.load_all()
+        self.context.config.games.load_all(self.context.tables.games)
 
         # Then create the argument parser and give it its arguments
         self.parser = ArgumentParser()
@@ -34,7 +35,7 @@ class Application:
 
     def init_logger(self):
         file_formatter = Formatter("[%(asctime)s][%(levelname)s][%(name)s]: %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
-        file_handler = FileHandler(Directories.require(self.directories.state) / "main.log")
+        file_handler = FileHandler(self.config.dirs.state / "main.log")
         file_handler.setLevel(DEBUG)
         file_handler.setFormatter(file_formatter)
         logger.addHandler(file_handler)

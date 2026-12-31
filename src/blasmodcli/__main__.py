@@ -2,10 +2,13 @@
 import sys
 
 from blasmodcli.application import Application
+from blasmodcli.config import Configuration
+from blasmodcli.utils import APP_NAME
 
 
 def main() -> int:
-    app = Application()
+    config = Configuration(APP_NAME)
+    app = Application(config)
     return app.run()
 
 

@@ -13,7 +13,7 @@ class CommandHandler(ABC, metaclass=MetaCommandHandler):
     def __init__(self, context: CommandContext, game: Game, namespace: Namespace):
         self.context = context
         self.config = self.context.config
-        self.directories = self.context.directories
+        self.dirs = self.context.config.dirs
         self.fs = self.context.fs
         self.tables = self.context.tables
         self.game = game

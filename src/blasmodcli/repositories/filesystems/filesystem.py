@@ -2,10 +2,10 @@ from collections.abc import Sequence, Generator
 from pathlib import Path
 from re import Match
 
+from blasmodcli.config.filesystem import mkdir
 from blasmodcli.model import Game, Mod, ModTag
 from blasmodcli.repositories.filesystems.entry import Entry, FILENAME_PATTERN
 from blasmodcli.repositories.repository import IRepository
-from blasmodcli.utils import Directories
 
 
 class FileSystemRepository(IRepository[Path]):
@@ -16,7 +16,7 @@ class FileSystemRepository(IRepository[Path]):
             default_extension: str,
             accepted_extensions: Sequence[str] | None = None
     ):
-        self.directory = Directories.require(directory)
+        self.directory = mkdir(directory)
         self.default_extension = default_extension
         self.accepted_extensions = accepted_extensions if accepted_extensions is not None else (self.default_extension,)
 
