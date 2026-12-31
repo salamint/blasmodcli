@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from .dependency import DependencyRepository
 from .game import GameRepository
 from .mod import ModRepository
-from .source import ModSourceRepository
+from .source import SourceRepository
 
 
 class TableRepositories:
@@ -14,7 +14,7 @@ class TableRepositories:
         self.dependencies = DependencyRepository(self.session)
         self.games = GameRepository(self.session)
         self.mods = ModRepository(self.session)
-        self.sources = ModSourceRepository(self.session)
+        self.sources = SourceRepository(self.session)
 
     def commit(self):
         self.session.commit()

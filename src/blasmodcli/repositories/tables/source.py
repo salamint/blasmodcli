@@ -4,7 +4,7 @@ from blasmodcli.model import Source, Game
 from blasmodcli.repositories.tables.table import TableRepository
 
 
-class ModSourceRepository(TableRepository):
+class SourceRepository(TableRepository):
 
     def __init__(self, session: Session):
         super().__init__(session, Source)
