@@ -2,7 +2,7 @@ from abc import ABC
 
 from blasmodcli.model import ModState, ModTag
 from blasmodcli.utils import logger
-from blasmodcli.utils.cli import CommandHandler
+from blasmodcli.cli import CommandHandler
 
 
 class GameCommandGroup(CommandHandler, ABC):

@@ -1,6 +1,6 @@
 from blasmodcli.controller.game.group import GameCommandGroup
 from blasmodcli.model import ModState
-from blasmodcli.utils.cli import Choices
+from blasmodcli.cli import Choices
 from blasmodcli.view import Formatter
 
 

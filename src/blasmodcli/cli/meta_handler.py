@@ -1,14 +1,14 @@
 import asyncio
 from abc import ABCMeta
 from argparse import Namespace
-from typing import Any, Self
+from typing import Any
 
+from blasmodcli.application import BlasmodApplication
 from blasmodcli.exceptions.backend import CommandInMultipleGroupsError
 from blasmodcli.model import Game
 from blasmodcli.utils.message import logger
-from blasmodcli.utils.cli.argument import Argument
-from blasmodcli.utils.cli.choices import Choices
-from blasmodcli.utils.cli.context import CommandContext
+from blasmodcli.cli.argument import Argument
+from blasmodcli.cli.choices import Choices
 
 Attributes = dict[str, Any]
 
@@ -18,7 +18,7 @@ class MetaCommandHandler(ABCMeta):
     _command_groups: dict[str, 'MetaCommandHandler'] = {}
 
     @classmethod
-    def get_group(metacls, name: str, bases: tuple[type]) -> Self | None:
+    def get_group(metacls, name: str, bases: tuple[type]) -> 'MetaCommandHandler | None':
         in_group = None
         for group_name, group in metacls._command_groups.items():
             if group_name not in (base.__name__ for base in bases):
@@ -79,9 +79,9 @@ class MetaCommandHandler(ABCMeta):
         for arg in cls.choices.values():
             arg.add_arguments_to(subparser)
 
-    def call_handler(cls, context: CommandContext, game: Game, namespace: Namespace) -> int:
+    def call_handler(cls, app: BlasmodApplication, game: Game, namespace: Namespace) -> int:
         logger.info(f"Calling handler '{cls}' on game '{game.id}'.")
-        instance = cls(context, game, namespace)
+        instance = cls(app, game, namespace)
         return asyncio.run(instance.proper_handle())
 
 

@@ -1,7 +1,7 @@
 from blasmodcli.controller.mod.group import ModCommandGroup
 from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.utils import Message, logger
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 from blasmodcli.utils.resolver import ModTag
 from blasmodcli.view import step, NumberedList, accept_or_cancel
 

@@ -9,7 +9,7 @@ class Choices(Generic[T]):
 
     Choice = Tuple[Tuple[str], T, str]
 
-    def __init__(self, *choices: 'Choice', default: T = None, destination: str = None):
+    def __init__(self, *choices: 'Choice', default: T = None, destination: str | None = None):
         self.default = default
         self.destination = destination
         self.options: tuple[Choices.Choice] = choices

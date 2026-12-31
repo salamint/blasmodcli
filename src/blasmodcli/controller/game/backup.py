@@ -4,7 +4,7 @@ from shutil import make_archive
 
 from blasmodcli.controller.game.group import GameCommandGroup
 from blasmodcli.utils import Message
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 
 BACKUP_DATETIME_FORMAT = "%Y-%m-%d_%Hh%Mm%Ss"
 

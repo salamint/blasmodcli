@@ -2,7 +2,7 @@ from blasmodcli.controller.mod.group import ModCommandGroup
 from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.model import ModTag
 from blasmodcli.utils import Message
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 from blasmodcli.utils.jobs import Downloader
 from blasmodcli.view import step, accept_or_cancel
 

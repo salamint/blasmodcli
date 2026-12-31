@@ -7,12 +7,12 @@ class Argument:
     def __init__(
             self,
             *names: str,
-            action: str = None,
-            choices: Sequence[str] = None,
-            default: Any = None,
-            help: str = None,
-            nargs: str = None,
-            type: type = None):
+            action: str | None = None,
+            choices: Sequence[str] | None = None,
+            default: Any | None = None,
+            help: str | None = None,
+            nargs: str | None = None,
+            type: type | None = None):
         self.names = list(names)
         self.action = action
         self.choices = choices

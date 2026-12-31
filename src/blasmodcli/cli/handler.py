@@ -1,21 +1,21 @@
 from abc import ABC, abstractmethod
 from argparse import Namespace
 
+from blasmodcli.application import BlasmodApplication
 from blasmodcli.exceptions.controller import NothingToDoException, UserCancelException
 from blasmodcli.model import Game
-from blasmodcli.utils.cli.context import CommandContext
-from blasmodcli.utils.cli.meta_handler import MetaCommandHandler
+from blasmodcli.cli.meta_handler import MetaCommandHandler
 from blasmodcli.utils.message import Message, logger
 
 
 class CommandHandler(ABC, metaclass=MetaCommandHandler):
 
-    def __init__(self, context: CommandContext, game: Game, namespace: Namespace):
-        self.context = context
-        self.config = self.context.config
-        self.dirs = self.context.config.dirs
-        self.fs = self.context.fs
-        self.tables = self.context.tables
+    def __init__(self, app: BlasmodApplication, game: Game, namespace: Namespace):
+        self.app = app
+        self.config = self.app.config
+        self.dirs = self.app.config.dirs
+        self.fs = self.app.fs
+        self.tables = self.app.tables
         self.game = game
         for name, arg in self.arguments.items():
             try:
@@ -30,12 +30,12 @@ class CommandHandler(ABC, metaclass=MetaCommandHandler):
                 value = choice.default
             setattr(self, name, value)
 
-    def post_init(self):
+    def post_init(self) -> int:
         pass
 
     async def call(self, handler: MetaCommandHandler, **kwargs) -> int:
         namespace = Namespace(**kwargs)
-        controller = handler(self.context, self.game, namespace)
+        controller = handler(self.app, self.game, namespace)
         exit_code = controller.post_init()
         if exit_code:
             return exit_code

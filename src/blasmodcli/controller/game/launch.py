@@ -6,7 +6,7 @@ from blasmodcli.config.filesystem import mkdir
 from blasmodcli.controller.game.group import GameCommandGroup
 from blasmodcli.exceptions.controller import UserCancelException
 from blasmodcli.utils import logger
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 from blasmodcli.view import ChoiceGUI
 
 

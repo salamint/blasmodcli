@@ -7,7 +7,7 @@ from blasmodcli.exceptions.argument import UnknownModError, MultipleModsError
 from blasmodcli.exceptions.utils import UnresolvableDependency
 from blasmodcli.model.mod import Mod
 from blasmodcli.utils import Message, logger
-from blasmodcli.utils.cli import CommandHandler, Argument
+from blasmodcli.cli import CommandHandler, Argument
 from blasmodcli.utils.resolver import DependencyResolver, ModTag
 from blasmodcli.view import step, ModList
 

@@ -8,7 +8,7 @@ from aiohttp import ClientSession
 from blasmodcli.controller.game.group import GameCommandGroup
 from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.utils import Message, logger
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 from blasmodcli.utils.jobs import download
 from blasmodcli.view import step, accept_or_cancel, NumberedList
 
