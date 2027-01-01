@@ -1,9 +1,9 @@
 import re
 from shutil import get_terminal_size
 
-from blasmodcli.model import Mod, Version
+from blasmodcli.model import Mod
 from blasmodcli.utils import Color
-from blasmodcli.utils.resolver import ModVersion
+from blasmodcli.utils.resolver import ModTag
 from blasmodcli.utils.message import Message
 from blasmodcli.view.formatter import format_mod_name
 
@@ -23,13 +23,13 @@ class ModList:
         self.number_of_strings = 0
         self.minimum_column_width = 0
 
-    def add_mod(self, mod: Mod, version: Version | None = None):
-        version = version if version is not None else mod.latest_version
-        self.add_string(f"{format_mod_name(mod)}-{Color.YELLOW.fmt(version)}")
+    def add_mod(self, mod: Mod, tag: str | None = None):
+        tag = tag if tag is not None else mod.latest_tag
+        self.add_string(f"{format_mod_name(mod)}-{Color.YELLOW.fmt(tag)}")
 
-    def add_mods(self, mod_versions: list[ModVersion]):
-        for mod, version in mod_versions:
-            self.add_mod(mod, version)
+    def add_mods(self, mod_tags: list[ModTag]):
+        for mod, tag in mod_tags:
+            self.add_mod(mod, tag)
 
     def add_string(self, string: str):
         length = escaped_length(string)

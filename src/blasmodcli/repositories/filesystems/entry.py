@@ -1,6 +1,6 @@
 from re import compile
 
-from blasmodcli.model import ModVersion, Version
+from blasmodcli.model import ModTag
 
 
 FILENAME_PATTERN = compile(
@@ -14,12 +14,12 @@ FILENAME_PATTERN = compile(
 class Entry:
 
     @classmethod
-    def from_mod_version(cls, mod_version: ModVersion, extension: str):
+    def from_mod_tag(cls, mod_tag: ModTag, extension: str):
         return cls(
-            mod_version.mod.game_id,
-            mod_version.mod.source_name,
-            mod_version.mod.name,
-            mod_version.version,
+            mod_tag.mod.game_id,
+            mod_tag.mod.source_name,
+            mod_tag.mod.name,
+            mod_tag.name,
             extension
         )
 
@@ -28,15 +28,15 @@ class Entry:
         game_id: str,
         source_name: str,
         mod_name: str,
-        version: Version,
+        tag: str,
         extension: str
     ):
         self.game_id = game_id
         self.source_name = source_name
         self.mod_name = mod_name
-        self.version = version
+        self.tag = tag
         self.extension = extension
 
     @property
     def filename(self):
-        return f"{self.game_id}_{self.source_name}_{self.mod_name}_{self.version}.{self.extension}"
+        return f"{self.game_id}_{self.source_name}_{self.mod_name}_{self.tag}.{self.extension}"

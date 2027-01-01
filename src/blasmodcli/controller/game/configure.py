@@ -6,9 +6,9 @@ from zipfile import ZipFile
 from aiohttp import ClientSession
 
 from blasmodcli.controller.game.group import GameCommandGroup
-from blasmodcli.exceptions import NothingToDoException
+from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.utils import Message, logger
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 from blasmodcli.utils.jobs import download
 from blasmodcli.view import step, accept_or_cancel, NumberedList
 
@@ -39,7 +39,7 @@ class Configure(GameCommandGroup):
         if self.game.modding_tools is None:
             raise NothingToDoException("There is nothing to configure for this game, or it is not supported.")
 
-        self.archive = self.directories.cache.resolve() / f"{self.game.id}-modding-tools.zip"
+        self.archive = self.dirs.cache.resolve() / f"{self.game.id}-modding-tools.zip"
         logger.debug(f"The modding tools archive destination is '{self.archive}'.")
         self.destination = self.game.directory.resolve()
         self.download_url = self.game.modding_tools.url

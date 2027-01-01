@@ -4,18 +4,18 @@ from pathlib import Path
 
 class Installation:
 
-    def __init__(self, file: Path, mod_version: 'ModVersion'):
+    def __init__(self, file: Path, mod_tag: 'ModTag'):
         self.file = file
-        self.mod_version = mod_version
+        self.mod_tag = mod_tag
         self.files: list['File'] = []
 
     @property
     def mod(self) -> 'Mod':
-        return self.mod_version.mod
+        return self.mod_tag.mod
 
     @property
-    def version(self) -> 'Version':
-        return self.mod_version.version
+    def tag(self) -> str:
+        return self.mod_tag.name
 
     def get_datetime(self) -> datetime:
         return datetime.fromtimestamp(self.file.stat().st_mtime)
@@ -38,5 +38,4 @@ class Installation:
 
 
 from blasmodcli.model.file import File
-from blasmodcli.model.mod import Mod, ModVersion
-from blasmodcli.model.version import Version
+from blasmodcli.model.mod import Mod, ModTag

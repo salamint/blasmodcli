@@ -1,4 +1,4 @@
-from blasmodcli.exceptions import UserCancelException
+from blasmodcli.exceptions.controller import UserCancelException
 from blasmodcli.utils import Color
 from blasmodcli.utils.message import ArrowStyle, Message
 

@@ -2,7 +2,7 @@ from typing import Optional
 
 from blasmodcli.controller.game.group import GameCommandGroup
 from blasmodcli.utils import logger
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 from blasmodcli.view import Formatter
 
 WILDCARD = "%"

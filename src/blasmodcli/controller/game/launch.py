@@ -2,10 +2,11 @@ from pathlib import Path
 from os import environ
 from subprocess import run, list2cmdline
 
+from blasmodcli.config.filesystem import mkdir
 from blasmodcli.controller.game.group import GameCommandGroup
-from blasmodcli.exceptions import UserCancelException
-from blasmodcli.utils import Directories, logger
-from blasmodcli.utils.cli import Argument
+from blasmodcli.exceptions.controller import UserCancelException
+from blasmodcli.utils import logger
+from blasmodcli.cli import Argument
 from blasmodcli.view import ChoiceGUI
 
 
@@ -20,7 +21,7 @@ class Launch(GameCommandGroup):
 
     def post_init(self):
         super().post_init()
-        self.tmp_file = Directories.require(self.directories.temp) / f"{self.game.id}.choice"
+        self.tmp_file = mkdir(self.dirs.temp) / f"{self.game.id}.choice"
 
     def ask_user_if_launch_modded(self) -> bool:
         try:

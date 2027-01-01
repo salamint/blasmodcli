@@ -1,6 +1,6 @@
 from blasmodcli.controller.game.group import GameCommandGroup
 from blasmodcli.model import ModState
-from blasmodcli.utils.cli import Choices
+from blasmodcli.cli import Choices
 from blasmodcli.view import Formatter
 
 
@@ -19,6 +19,6 @@ class List(GameCommandGroup):
 
     async def handle(self) -> int:
         formatter = Formatter(self.fs, self.state)
-        for mod, version in self.get_mods(self.state):
-            formatter.summary(mod, version)
+        for mod, tag in self.get_mods(self.state):
+            formatter.summary(mod, tag)
         return 0

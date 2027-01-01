@@ -5,7 +5,6 @@ from sqlalchemy.orm import Mapped, relationship
 from sqlalchemy.orm import mapped_column
 
 from blasmodcli.model.base import Base
-from blasmodcli.model.version import Version, VersionType
 
 
 # TODO: prevent circular dependencies
@@ -21,8 +20,8 @@ class Dependency(Base):
     dependency_id: Mapped[int] = mapped_column(ForeignKey("mod.id"), primary_key=True)
     dependency: Mapped['Mod'] = relationship("Mod", back_populates="required_by", foreign_keys=[dependency_id])
 
-    minimum_version: Mapped[Optional['Version']] = mapped_column(VersionType, default=None)
-    maximum_version: Mapped[Optional['Version']] = mapped_column(VersionType, default=None)
+    minimum_tag: Mapped[Optional[str]]
+    maximum_tag: Mapped[Optional[str]]
 
 
 from blasmodcli.model.mod import Mod

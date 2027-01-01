@@ -1,10 +1,10 @@
 from zipfile import BadZipFile, ZipFile
 
 from blasmodcli.controller.mod.group import ModCommandGroup
-from blasmodcli.exceptions import NothingToDoException
+from blasmodcli.exceptions.controller import NothingToDoException
 from blasmodcli.model import Installation, File
 from blasmodcli.utils import Color, Message
-from blasmodcli.utils.cli import Argument
+from blasmodcli.cli import Argument
 from blasmodcli.view import format_mod_name, accept_or_cancel, NumberedList
 
 
@@ -12,13 +12,13 @@ def print_upgrade_list(upgrades: list[Installation]):
     Message.info(f"{len(upgrades)} new upgrades are available:")
     for installation in upgrades:
         prefix = f"  {Color.GREEN.fmt("-")}"
-        current_version = Color.YELLOW.fmt(installation.version)
-        newest_version = Color.YELLOW.fmt(installation.mod.latest_version)
-        print(f"{prefix} {format_mod_name(installation.mod)} {current_version} -> {newest_version}")
+        current_tag = Color.YELLOW.fmt(installation.tag)
+        newest_tag = Color.YELLOW.fmt(installation.mod.latest_tag)
+        print(f"{prefix} {format_mod_name(installation.mod)} {current_tag} -> {newest_tag}")
 
 
 class Upgrade(ModCommandGroup):
-    """ Upgrades all mods (or the specified ones) to their latest version. """
+    """ Upgrades all mods (or the specified ones) to their latest tag. """
 
     yes: bool = Argument("-y", default=False, help="Skip the confirmation message.")
 
@@ -29,12 +29,12 @@ class Upgrade(ModCommandGroup):
         if exit_code:
             return exit_code
 
-        if len(self.mod_versions) == 0:
-            self.mod_versions = self.fs.installations.get_upgrades(self.game)
+        if len(self.mod_tags) == 0:
+            self.mod_tags = self.fs.installations.get_upgrades(self.game)
 
         self.upgrades = []
-        for mod_version in self.mod_versions:
-            self.upgrades.append(self.fs.installations.get(mod_version))
+        for mod_tag in self.mod_tags:
+            self.upgrades.append(self.fs.installations.get(mod_tag))
         return 0
 
     def upgrade_mods(self, upgrades: list[Installation]):
@@ -45,7 +45,7 @@ class Upgrade(ModCommandGroup):
             try:
                 self.upgrade_mod(installation)
             except BadZipFile:
-                progress.failure(f"Bad ZIP file: {self.fs.cache.file(installation.mod_version)}")
+                progress.failure(f"Bad ZIP file: {self.fs.cache.file(installation.mod_tag)}")
                 failed += 1
             else:
                 progress.success()
@@ -54,7 +54,7 @@ class Upgrade(ModCommandGroup):
     def upgrade_mod(self, installation: Installation):
         files = {file.relpath: file for file in installation.files}
 
-        with ZipFile(self.fs.cache.file(installation.mod_version), "r") as zipfile:
+        with ZipFile(self.fs.cache.file(installation.mod_tag), "r") as zipfile:
             for info in zipfile.infolist():
                 zipfile.extract(info, self.game.modding_directory)
                 file = files.get(info.filename)

@@ -9,7 +9,6 @@ from sqlalchemy.orm import Mapped, relationship
 from sqlalchemy.orm import mapped_column
 
 from blasmodcli.model.base import Base
-from blasmodcli.model.version import Version, VersionType
 
 
 class DateFormat:
@@ -45,7 +44,7 @@ class Mod(Base):
     is_library: Mapped[bool]
     release_date: Mapped[date]
     repository: Mapped[str]
-    latest_version: Mapped['Version'] = mapped_column(VersionType)
+    latest_tag: Mapped[str]
     plugin_file_name: Mapped[str]
     artifact_name: Mapped[str]
 
@@ -75,29 +74,29 @@ class Mod(Base):
 
 
 @dataclass
-class ModVersion:
+class ModTag:
     mod: Mod
-    v: InitVar[Version | None] = None
-    version: Version = field(init=False)
+    t: InitVar[str | None] = None
+    name: str = field(init=False)
 
-    def __post_init__(self, v: Version | None):
-        if v is None:
-            self.version = self.mod.latest_version
+    def __post_init__(self, t: str | None):
+        if t is None:
+            self.name = self.mod.latest_tag
         else:
-            self.version = v
+            self.name = t
 
-    def __getitem__(self, index: int) -> Mod | Version:
+    def __getitem__(self, index: int) -> Mod | str:
         if index == 0:
             return self.mod
         elif index == 1:
-            return self.version
+            return self.name
         raise IndexError
 
     def __str__(self) -> str:
-        return f"{self.mod.name}:{self.version}"
+        return f"{self.mod.name}:{self.name}"
 
     def get_download_url(self) -> str:
-        return f"{self.mod.repository}/releases/download/{self.version}/{self.mod.artifact_name}"
+        return f"{self.mod.repository}/releases/download/{self.name}/{self.mod.artifact_name}"
 
 
 from blasmodcli.model.authorship import Authorship
